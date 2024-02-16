@@ -12,10 +12,7 @@ import sys
 
 # Helper function to convert cmake variable boolean definitions to True/False.
 def cmake_boolvar_to_bool(s):
-  t = s.lower()
-  if t == "true" or t == "on" or t[0:1] == "y" or t == "1":
-    return True
-  return False
+  return s == "1"
 
 config.llvm_tools_dir = lit_config.substitute("@LLVM_TOOLS_BINARY_DIR@")
 config.llvm_shlib_dir = lit_config.substitute(path(r"@SHLIBDIR@"))
