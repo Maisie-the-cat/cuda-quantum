@@ -1,8 +1,51 @@
+Photonics Simulators
+=======================
+
+CUDA-Q provides the ability to simulate photonics circuits. This page provides the details 
+needed to run photonics simulations followed by an introduction to photonics kernels.
+
+
+orca-photonics
+----------------
+
+The :code:`orca-photonics` backend provides a state vector simulator with the :code:`Q++` library. 
+The :code:`orca-photonics` backend supports supports a double precision simulator that can run in multiple CPUs.
+
+OpenMP CPU-only
+^^^^^^^^^^^^^^^^^^^^
+
+.. _qpp-cpu-photonics-backend:
+
+This target provides a state vector simulator based on the CPU-only, OpenMP threaded `Q++ <https://github.com/softwareqinc/qpp>`_  library.
+To execute a program on the :code:`orca-photonics` target, use the following commands:
+
+.. tab:: Python
+
+    .. code:: bash
+
+        python3 program.py [...] --target orca-photonics
+
+    The target can also be defined in the application code by calling
+
+    .. code:: python
+ 
+        cudaq.set_target('orca-photonics')
+
+    If a target is set in the application code, this target will override the :code:`--target` command line flag given during program invocation.
+
+.. tab:: C++
+
+    .. code:: bash
+
+        nvq++ --library-mode --target orca-photonics program.cpp [...] -o program.x
+
+
 Photonics 101
-======================
+^^^^^^^^^^^^^^^^
+The following provides a basic introduction to photonics circuits so that you can simulate your own photonics circuits.  
 
 Quantum Photonic States
------------------------------
+++++++++++++++++++++++++
 
 We define a qumode (qudit) to have the states
 :math:`\ket{0}`, :math:`\ket{1}`, ... :math:`\ket{d}` in Dirac notation where:
@@ -43,7 +86,7 @@ relatively large.
 
 
 Quantum Photonics Gates
------------------------
+++++++++++++++++++++++++
 
 We can manipulate the state of a qumode via quantum photonic gates. For
 example, the create gate allows us to increase the number of photons in a
@@ -63,7 +106,7 @@ qumode up to a maximum given by the qudit level :math:`d`:
             \begin{bmatrix} 1 \\ 0 \\ 0 \\ \vdots \\ 0 \\ 0 \\ 0 \end{bmatrix} =
             \begin{bmatrix} 0 \\ 1 \\ 0 \\ \vdots \\ 0 \\ 0 \\ 0 \end{bmatrix}
 
-.. literalinclude:: ../../snippets/python/using/examples/create_photonic_gate.py
+.. literalinclude:: ../../../snippets/python/using/examples/create_photonic_gate.py
     :language: python
     :start-after: [Begin Docs]
     :end-before: [End Docs]
@@ -90,7 +133,7 @@ value 0, the operation has no effect:
             \begin{bmatrix} 0 \\ 1 \\ 0 \\ \vdots \\ 0 \\ 0 \\ 0 \end{bmatrix} =
             \begin{bmatrix} 1 \\ 0 \\ 0 \\ \vdots \\ 0 \\ 0 \\ 0 \end{bmatrix}
 
-.. literalinclude:: ../../snippets/python/using/examples/annihilate_photonic_gate.py
+.. literalinclude:: ../../../snippets/python/using/examples/annihilate_photonic_gate.py
     :language: python
     :start-after: [Begin Docs]
     :end-before: [End Docs]
@@ -125,7 +168,7 @@ As an example, the code below implements a simulation of the Hong-Ou-Mandel
 effect, in which two identical photons that interfere on a balanced beam
 splitter leave the beam splitter together.
 
-.. literalinclude:: ../../snippets/python/using/examples/beam_splitter_photonic_gate.py
+.. literalinclude:: ../../../snippets/python/using/examples/beam_splitter_photonic_gate.py
     :language: python
     :start-after: [Begin Docs]
     :end-before: [End Docs]
@@ -135,11 +178,11 @@ splitter leave the beam splitter together.
     { 02:491 20:509 }
 
 
-For a full list of photonic gates supported in CUDA-Q see
-:doc:`../../api/default_ops`.
+For a full list of photonic gates supported in CUDA-Q see 
+:doc:`Photonic Operations on Qudits <../../../api/default_ops>`.
 
 Measurements
------------------------------
+++++++++++++++
 
 Quantum theory is probabilistic and hence requires statistical inference
 to derive observations. Prior to measurement, the state of a qumode is
@@ -156,3 +199,100 @@ or :math:`\lvert \alpha_d \rvert ^2`, respectively.
 As we see in the example of the `beam_splitter` gate above, states 02 and 20
 are yielded roughly 50% of the times, providing and illustration of the
 Hong-Ou-Mandel effect.
+
+Executing Photonics Kernels
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+In order to execute a photonics kernel, you need to specify a photonics simulator backend like :code:`orca-photonics` used in the example below. 
+There are two ways to execute photonics kernels :code:`sample` and :code:`get_state`
+
+
+The :code:`sample` command can be used to generate statistics about the quantum state. 
+
+
+.. code:: python
+
+        import cudaq
+        import numpy as np
+
+        qumode_count = 2
+
+        # Define the simulation target.
+        cudaq.set_target("orca-photonics")
+
+        # Define a quantum kernel function.
+
+
+        @cudaq.kernel
+        def kernel(qumode_count: int):
+            level = qumode_count + 1
+            qumodes = [qudit(level) for _ in range(qumode_count)]
+
+            # Apply the create gate to the qumodes.
+            for i in range(qumode_count):
+                create(qumodes[i])  # |00⟩ -> |11⟩
+
+            # Apply the beam_splitter gate to the qumodes.
+            beam_splitter(qumodes[0], qumodes[1], np.pi / 6)
+
+            # measure all qumodes
+            mz(qumodes)
+
+
+        result = cudaq.sample(kernel, qumode_count, shots_count=1000)
+
+        print(result)
+
+
+.. parsed-literal::
+
+   { 02:376 11:234 20:390 }
+
+
+The :code:`get_state` command can be used to generate statistics about the quantum state. 
+
+.. code:: python
+
+        import cudaq
+        import numpy as np
+
+        qumode_count = 2
+
+        # Define the simulation target.
+        cudaq.set_target("orca-photonics")
+
+        # Define a quantum kernel function.
+
+
+        @cudaq.kernel
+        def kernel(qumode_count: int):
+            level = qumode_count + 1
+            qumodes = [qudit(level) for _ in range(qumode_count)]
+
+            # Apply the create gate to the qumodes.
+            for i in range(qumode_count):
+                create(qumodes[i])  # |00⟩ -> |11⟩
+
+            # Apply the beam_splitter gate to the qumodes.
+            beam_splitter(qumodes[0], qumodes[1], np.pi / 6)
+
+            # measure some of all qumodes if need to be measured
+            # mz(qumodes)
+
+
+        # Compute the statevector of the kernel
+        result = cudaq.get_state(kernel, qumode_count)
+
+        print(np.array(result))
+
+
+.. parsed-literal::
+
+  [ 0.        +0.j  0.        +0.j -0.61237244+0.j  0.        +0.j
+  0.5       +0.j  0.        +0.j  0.61237244+0.j  0.        +0.j
+  0.        +0.j]
+
+The statevector generated by the :code:`get_state` command follows little-endian convention for associating numbers with their digit string representations, which places the least significant digit on the right. That is, for the example of a 2-qumode system of level 3 (in which possible states are 0, 1, and 2), resulting in the following translation between integers and digit string:
+ 
+.. image:: photonics_notation.png
+       :scale: 25%
+

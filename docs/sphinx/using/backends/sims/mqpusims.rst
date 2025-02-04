@@ -1,5 +1,7 @@
-Multi-Processor Platforms
----------------------------------------------------
+
+Multiple QPUs
+===========================
+
 The CUDA-Q machine model elucidates the various devices considered in the 
 broader quantum-classical compute node context. Programmers will have one or many 
 host CPUs, zero or many NVIDIA GPUs, a classical QPU control space, and the
@@ -17,11 +19,11 @@ specific asynchronous function invocations targeting a desired QPU.
 
 .. _mqpu-platform:
 
-NVIDIA `MQPU` Platform
-++++++++++++++++++++++
+Simulate Multiple QPUs in Parallel 
++++++++++++++++++++++++++++++++++++++
 
-In the multi-QPU mode (:code:`mqpu` option), the NVIDIA target provides a simulated QPU for every available NVIDIA GPU on the underlying system. 
-Each QPU is simulated via a `cuStateVec` simulator backend as defined by the NVIDIA target. For more information about using multiple GPUs 
+In the multi-QPU mode (:code:`mqpu` option), the NVIDIA backend provides a simulated QPU for every available NVIDIA GPU on the underlying system. 
+Each QPU is simulated via a `cuStateVec` simulator backend as defined by the NVIDIA backend. For more information about using multiple GPUs 
 to simulate each virtual QPU, or using a different backend for virtual QPUs, please see :ref:`remote MQPU platform <remote-mqpu-platform>`.
 This target enables asynchronous parallel execution of quantum kernel tasks.
 
@@ -29,13 +31,13 @@ Here is a simple example demonstrating its usage.
 
 .. tab:: Python
 
-    .. literalinclude:: ../../snippets/python/using/cudaq/platform/sample_async.py
+    .. literalinclude:: ../../../snippets/python/using/cudaq/platform/sample_async.py
         :language: python
         :start-after: [Begin Documentation]
 
 .. tab:: C++
 
-    .. literalinclude:: ../../snippets/cpp/using/cudaq/platform/sample_async.cpp
+    .. literalinclude:: ../../../snippets/cpp/using/cudaq/platform/sample_async.cpp
         :language: cpp
         :start-after: [Begin Documentation]
         :end-before: [End Documentation]
@@ -76,13 +78,13 @@ QPU via the :code:`cudaq::get_state_async` (C++) or :code:`cudaq.get_state_async
 
 .. tab:: Python
 
-    .. literalinclude:: ../../snippets/python/using/cudaq/platform/get_state_async.py
+    .. literalinclude:: ../../../snippets/python/using/cudaq/platform/get_state_async.py
         :language: python
         :start-after: [Begin Documentation]
 
 .. tab:: C++
 
-    .. literalinclude:: ../../snippets/cpp/using/cudaq/platform/get_state_async.cpp
+    .. literalinclude:: ../../../snippets/cpp/using/cudaq/platform/get_state_async.cpp
         :language: cpp
         :start-after: [Begin Documentation]
         :end-before: [End Documentation]
@@ -94,6 +96,9 @@ QPU via the :code:`cudaq::get_state_async` (C++) or :code:`cudaq.get_state_async
 
         nvq++ get_state_async.cpp --target nvidia --target-option mqpu
         ./a.out
+
+See the `Hadamard Test notebook <https://nvidia.github.io/cuda-quantum/latest/applications/python/hadamard_test.html>`__ for an application that leverages the `mqpu` backend. 
+
 
 .. deprecated:: 0.8
     The :code:`nvidia-mqpu` and :code:`nvidia-mqpu-fp64` targets, which are equivalent to the multi-QPU options `mqpu,fp32` and `mqpu,fp64`, respectively, of the :code:`nvidia` target, are deprecated and will be removed in a future release.
@@ -115,7 +120,7 @@ An example of MPI distribution mode usage in both C++ and Python is given below:
 
 .. tab:: Python
 
-    .. literalinclude:: ../../snippets/python/using/cudaq/platform/observe_mqpu_mpi.py
+    .. literalinclude:: ../../../snippets/python/using/cudaq/platform/observe_mqpu_mpi.py
         :language: python
         :start-after: [Begin Documentation]
 
@@ -125,7 +130,7 @@ An example of MPI distribution mode usage in both C++ and Python is given below:
 
 .. tab:: C++
 
-    .. literalinclude:: ../../snippets/cpp/using/cudaq/platform/observe_mqpu_mpi.cpp
+    .. literalinclude:: ../../../snippets/cpp/using/cudaq/platform/observe_mqpu_mpi.cpp
         :language: cpp
         :start-after: [Begin Documentation]
         :end-before: [End Documentation]
@@ -140,8 +145,8 @@ CUDA-Q provides MPI utility functions to initialize, finalize, or query (rank, s
 Last but not least, the compiled executable (C++) or Python script needs to be launched with an appropriate MPI command, 
 e.g., :code:`mpiexec`, :code:`mpirun`, :code:`srun`, etc.
 
-Remote `MQPU` Platform
-+++++++++++++++++++++++++++
+Multi-QPU + Other Backends 
++++++++++++++++++++++++++++++
 
 .. _remote-mqpu-platform:
 
@@ -154,14 +159,14 @@ each simulated by a `tensornet` simulator backend.
 
 .. tab:: Python
 
-    .. literalinclude:: ../../snippets/python/using/cudaq/platform/sample_async_remote.py
+    .. literalinclude:: ../../../snippets/python/using/cudaq/platform/sample_async_remote.py
         :language: python
         :start-after: [Begin Documentation]
         :end-before: [End Documentation]
 
 .. tab:: C++
 
-    .. literalinclude:: ../../snippets/cpp/using/cudaq/platform/sample_async_remote.cpp
+    .. literalinclude:: ../../../snippets/cpp/using/cudaq/platform/sample_async_remote.cpp
         :language: cpp
         :start-after: [Begin Documentation]
         :end-before: [End Documentation]
